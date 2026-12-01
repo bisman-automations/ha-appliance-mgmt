@@ -495,12 +495,11 @@
   "issues": {
     "phone_not_found": {
       "title": "{appliance}: can't send to {phone}",
-      "description": "{phone} has no Home Assistant notification service, so {appliance}'s alerts aren't reaching it. This usually happens after renaming the phone in the Companion app. Open the Companion app on the phone so it re-registers, or choose the phone again under {appliance} → Configure.",
       "fix_flow": {
         "step": {
           "init": {
             "title": "Send {appliance}'s alerts to another phone",
-            "description": "{appliance}'s alerts aren't reaching {phone}. Pick the phone to send them to instead; it takes {phone}'s place for alerts and for alerts nobody dealt with. Leave it empty to just stop sending to {phone}.\n\nIf {phone} is still in use and was only renamed in the Companion app, opening the app on it fixes this too.",
+            "description": "{appliance}'s alerts aren't reaching {phone}: it has no Home Assistant notification service. Pick the phone to send them to instead; it takes {phone}'s place for alerts and for alerts nobody dealt with. Leave it empty to just stop sending to {phone}.\n\nIf {phone} is still in use and was only renamed in the Companion app, opening the app on it fixes this too.",
             "data": {
               "replacement": "Send to instead"
             }

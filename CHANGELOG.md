@@ -5,6 +5,12 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.2.4] - 2026-12-01
+
+### Fixed
+
+- **The phone repair passes Home Assistant's checks.** A repair you can fix shows its explanation on the fix step, so the separate description 2.2.3 added (which Home Assistant's checks reject) is gone; the fix step now explains what's wrong as well as what to pick.
+
 ## [2.2.3] - 2026-12-01
 
 ### Fixed
@@ -629,6 +635,7 @@ Initial release.
 - Status and Progress sensors per appliance for dashboards.
 - `appliance_live_activity.update` service for forcing a manual refresh.
 
+[2.2.4]: https://github.com/bisman-automations/ha-appliance-mgmt/compare/v2.2.3...v2.2.4
 [2.2.3]: https://github.com/bisman-automations/ha-appliance-mgmt/compare/v2.2.2...v2.2.3
 [2.2.2]: https://github.com/bisman-automations/ha-appliance-mgmt/compare/v2.2.1...v2.2.2
 [2.2.1]: https://github.com/bisman-automations/ha-appliance-mgmt/compare/v2.2.0...v2.2.1
