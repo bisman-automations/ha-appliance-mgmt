@@ -5,6 +5,14 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.2.3] - 2026-12-01
+
+### Fixed
+
+- **Fix a phone that can't get alerts from its repair.** The "can't send to" repair now has a **Submit** step where you pick the phone to send to instead. It takes the old phone's place, also for alerts nobody dealt with, and the appliance picks it up straight away. Leave it empty to just stop sending to the old phone.
+- **A deleted phone is named plainly.** When the phone has been removed from Home Assistant, the repair says "a phone that's no longer in Home Assistant" instead of showing a long ID.
+- **The repair goes away when the phone does.** Taking a phone out of an appliance's settings now clears its repair, instead of leaving it behind.
+
 ## [2.2.2] - 2026-11-27
 
 ### Changed
@@ -621,6 +629,7 @@ Initial release.
 - Status and Progress sensors per appliance for dashboards.
 - `appliance_live_activity.update` service for forcing a manual refresh.
 
+[2.2.3]: https://github.com/bisman-automations/ha-appliance-mgmt/compare/v2.2.2...v2.2.3
 [2.2.2]: https://github.com/bisman-automations/ha-appliance-mgmt/compare/v2.2.1...v2.2.2
 [2.2.1]: https://github.com/bisman-automations/ha-appliance-mgmt/compare/v2.2.0...v2.2.1
 [2.2.0]: https://github.com/bisman-automations/ha-appliance-mgmt/compare/v2.1.0...v2.2.0

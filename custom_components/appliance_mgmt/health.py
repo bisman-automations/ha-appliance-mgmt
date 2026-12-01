@@ -30,7 +30,18 @@ if TYPE_CHECKING:
     from .coordinator import ApplianceCoordinator
 
 
-def _phone_issue(entry_id: str, device_id: str) -> str:
+# What a phone deleted from Home Assistant is called (its id means nothing).
+GONE_PHONE = "a phone that's no longer in Home Assistant"
+
+
+def phone_name(device: dr.DeviceEntry | None) -> str:
+    """A phone's name for a repair, or GONE_PHONE when it was deleted."""
+    if device is None:
+        return GONE_PHONE
+    return device.name_by_user or device.name or GONE_PHONE
+
+
+def phone_issue(entry_id: str, device_id: str) -> str:
     return f"phone_{entry_id}_{device_id}"
 
 
@@ -70,8 +81,16 @@ def async_check_health(hass: HomeAssistant, coordinator: ApplianceCoordinator) -
             + list(getattr(coordinator, "escalation_devices", []) or [])
         )
     )
+    # A phone taken out of the settings (in Configure or from its repair)
+    # isn't checked any more, so its repair goes now.
+    wanted = {phone_issue(entry_id, device_id) for device_id in phones}
+    prefix = phone_issue(entry_id, "")
+    for domain, issue_id in list(ir.async_get(hass).issues):
+        if domain == DOMAIN and issue_id.startswith(prefix) and issue_id not in wanted:
+            ir.async_delete_issue(hass, DOMAIN, issue_id)
+
     for device_id in phones:
-        issue_id = _phone_issue(entry_id, device_id)
+        issue_id = phone_issue(entry_id, device_id)
         if notify_services_for_device(hass, device_id, warn=False):
             ir.async_delete_issue(hass, DOMAIN, issue_id)
             continue
@@ -80,11 +99,13 @@ def async_check_health(hass: HomeAssistant, coordinator: ApplianceCoordinator) -
             hass,
             DOMAIN,
             issue_id,
-            is_fixable=False,
+            # Fixable: pick the phone to send to instead (repairs.PhoneFlow).
+            is_fixable=True,
+            data={"entry_id": entry_id, "device_id": device_id},
             severity=ir.IssueSeverity.WARNING,
             translation_key="phone_not_found",
             translation_placeholders={
-                "phone": (device.name_by_user or device.name) if device else device_id,
+                "phone": phone_name(device),
                 "appliance": coordinator.name,
             },
         )

@@ -380,8 +380,10 @@ Appliance types are plugins in
 ## Troubleshooting
 
 - **Settings → Repairs** tells you when a phone can't receive alerts (e.g.
-  after renaming it in the Companion app) or a sensor an appliance uses is
-  gone.
+  after renaming it in the Companion app, or replacing the phone) or a sensor
+  an appliance uses is gone. Open the phone's repair to pick the phone the
+  alerts should go to instead; it takes the old phone's place, also for
+  alerts nobody dealt with. Leave it empty to just stop sending to the old one.
 - **Download diagnostics** (⋮ on the appliance) gives the settings, what the
   appliance reports and what the integration is doing — attach it to bug
   reports.
