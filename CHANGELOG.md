@@ -5,6 +5,12 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.2.5] - 2026-12-04
+
+### Fixed
+
+- **A short dropout no longer ends a running cycle.** When an appliance went unavailable for a moment in the middle of a cycle (a cloud reconnect or a Wi-Fi blip), Appliance Mgmt treated the cycle as over: it sent the final notification and ended the Live Activity while the appliance was still running. A cycle now waits up to 10 minutes for the appliance to come back before it ends.
+
 ## [2.2.4] - 2026-12-01
 
 ### Fixed
@@ -635,6 +641,7 @@ Initial release.
 - Status and Progress sensors per appliance for dashboards.
 - `appliance_live_activity.update` service for forcing a manual refresh.
 
+[2.2.5]: https://github.com/bisman-automations/ha-appliance-mgmt/compare/v2.2.4...v2.2.5
 [2.2.4]: https://github.com/bisman-automations/ha-appliance-mgmt/compare/v2.2.3...v2.2.4
 [2.2.3]: https://github.com/bisman-automations/ha-appliance-mgmt/compare/v2.2.2...v2.2.3
 [2.2.2]: https://github.com/bisman-automations/ha-appliance-mgmt/compare/v2.2.1...v2.2.2

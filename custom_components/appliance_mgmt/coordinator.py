@@ -132,6 +132,8 @@ from .const import (
     STATUS_PAUSED,
     STATUS_RUNNING,
     STORAGE_VERSION,
+    UNAVAILABLE_GRACE_MINUTES,
+    UNAVAILABLE_STATES,
 )
 from .dashboard import is_muted
 from .energy import EnergyMeter
@@ -472,6 +474,8 @@ class ApplianceCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         # Persisted cycle state
         self._total_minutes: float = 0.0
         self._in_cycle: bool = False
+        # When the appliance went unavailable in the middle of a cycle.
+        self._unavailable_since: datetime | None = None
         self._last_remaining: float = 0.0
         self._dismiss_at: float | None = None  # epoch seconds
         self._move_since: float | None = None  # washer finished at (epoch)
@@ -1167,6 +1171,27 @@ class ApplianceCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             return STATUS_IDLE
         return status
 
+    def _holding_through_dropout(self) -> bool:
+        """Whether to leave a running cycle as it is while the appliance is unavailable.
+
+        Cloud appliances drop out for a moment now and then. Ending the cycle
+        on the first "unavailable" sent the final notification and cleared the
+        Live Activity halfway through, so a cycle only ends once the appliance
+        has been gone for ``UNAVAILABLE_GRACE_MINUTES``. The minute tick keeps
+        running while in a cycle, so it re-checks.
+        """
+        raw = self._state(self.state_entity).strip().lower()
+        if not self._in_cycle or raw not in UNAVAILABLE_STATES:
+            self._unavailable_since = None
+            return False
+        now = dt_util.utcnow()
+        if self._unavailable_since is None:
+            self._unavailable_since = now
+            _LOGGER.debug("%s: unavailable during a cycle, waiting", self.name)
+        return now - self._unavailable_since < timedelta(
+            minutes=UNAVAILABLE_GRACE_MINUTES
+        )
+
     def _clean_inside(self) -> bool:
         """Dishwasher reports clean dishes and the door hasn't been opened."""
         if not self.clean_entity or self._state(self.clean_entity) != STATE_ON:
@@ -1237,6 +1262,8 @@ class ApplianceCoordinator(DataUpdateCoordinator[dict[str, Any]]):
     # ------------------------------------------------------------------
     async def async_evaluate(self, send: bool = True, force: bool = False) -> None:
         """Re-read the appliance and update sensors / the Live Activity."""
+        if self._holding_through_dropout():
+            return
         status = self._status()
         raw_state = self._state(self.state_entity)
         phase = meaningful(self._state(self.phase_entity)) or meaningful(raw_state)

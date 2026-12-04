@@ -230,6 +230,9 @@ EVENT_NOTIFICATION_ACTION = "mobile_app_notification_action"
 
 # States that always mean "not running", regardless of appliance type.
 UNAVAILABLE_STATES = {"", "unknown", "unavailable", "none"}
+# How long an appliance may drop out (cloud reconnect, Wi-Fi blip) in the
+# middle of a cycle before the cycle is treated as over.
+UNAVAILABLE_GRACE_MINUTES = 10
 
 # Default idle states shared by all appliances (case-insensitive exact match).
 DEFAULT_IDLE_STATES = [
